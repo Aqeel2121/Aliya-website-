@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Happy Birthday Aliya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #e8e0d0;
+  --paper-deep: #ddd3bf;
+  --graphite: #3a3228;
+  --sepia: #5a4a38;
+  --rose: #a8756a;
+  --cream: #f5efe2;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Amiri', serif;
+  overflow: hidden;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--paper);
+  color: var(--graphite);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+
+/* ── Drifting graphite petals ── */
+#particles-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 30;
+}
+
+/* ── LEVEL 1: Intro ── */
+#screen-opening {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.4rem;
+  padding: 1.2rem;
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--cream) 0%, var(--paper) 55%, var(--paper-deep) 100%);
+  transition: opacity 0.9s ease;
+}
+#screen-opening.hidden { opacity: 0; pointer-events: none; }
+
+.greeting-line {
+  opacity: 0; transform: translateY(24px);
+  animation: fadeUp 1.2s ease forwards;
+}
+.greeting-line:nth-child(1) { animation-delay: 0.3s; }
+.greeting-line:nth-child(2) { animation-delay: 1.0s; }
+.greeting-line:nth-child(3) { animation-delay: 1.8s; }
+.greeting-line:nth-child(4) { animation-delay: 2.8s; }
+
+.greeting-hb {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6.5vw, 3rem);
+  color: var(--sepia);
+  letter-spacing: 0.08em;
+  direction: ltr;
+}
+.greeting-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: clamp(3rem, 13vw, 6rem);
+  color: var(--graphite);
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  direction: ltr;
+}
+.greeting-name::after {
+  content: '';
+  display: block;
+  width: 58%;
+  height: 1px;
+  margin: 0.35rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--sepia), transparent);
+  opacity: 0.55;
+}
+
+.art-row {
+  margin-top: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.art-mat {
+  background: var(--cream);
+  padding: 8px 8px 18px;
+  box-shadow: 0 10px 32px rgba(58, 50, 40, 0.28), 0 2px 8px rgba(58, 50, 40, 0.18);
+  border: 1px solid rgba(90, 74, 56, 0.18);
+}
+.art-mat img {
+  display: block;
+  max-height: 36dvh;
+  max-width: min(42vw, 240px);
+  width: auto; height: auto;
+}
+.art-mat.mat-a { transform: rotate(-2deg); z-index: 1; }
+.art-mat.mat-b { transform: rotate(2.4deg) translateY(12px); margin-inline-start: -26px; }
+.art-mat.no-art { display: none; }
+
+#enter-btn {
+  margin-top: 1.6rem;
+  padding: 0.85rem 2.6rem;
+  background: transparent;
+  border: 1px solid var(--sepia);
+  border-radius: 2px;
+  color: var(--sepia);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  direction: ltr;
+}
+#enter-btn:hover, #enter-btn:active {
+  background: var(--sepia);
+  color: var(--cream);
+  box-shadow: 0 4px 18px rgba(90, 74, 56, 0.35);
+}
+
+/* ── LEVEL 2: Camera ── */
+#screen-camera {
+  position: fixed; inset: 0; z-index: 10;
+  display: none; background: var(--paper-deep);
+}
+#screen-camera.visible { display: block; }
+
+#camera-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1);
+  filter: grayscale(0.4) sepia(0.42) contrast(1.04) brightness(1.04);
+}
+
+/* the pencil drawing frames her: full-bleed art with a soft feathered
+   window opened in the center where the live camera bleeds through */
+.camera-art {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 3s ease;
+  -webkit-mask-image: radial-gradient(ellipse 62% 50% at 50% 44%,
+    transparent 0%, transparent 34%, rgba(0,0,0,0.7) 62%, #000 80%);
+  mask-image: radial-gradient(ellipse 62% 50% at 50% 44%,
+    transparent 0%, transparent 34%, rgba(0,0,0,0.7) 62%, #000 80%);
+}
+.camera-art.active { opacity: 1; }
+.camera-art.no-art { display: none; }
+
+#camera-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%,
+    transparent 46%, rgba(58, 50, 40, 0.14) 78%, rgba(58, 50, 40, 0.3) 100%);
+}
+
+#flower-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+#camera-ui {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 1rem; display: flex; justify-content: flex-end; align-items: flex-start;
+  direction: ltr;
+  z-index: 5;
+}
+
+/* palette from the veiled-woman painting: veil purple, oxide red, cream.
+   Fixed top-left so it lives on both the intro and the camera screen. */
+#music-btn {
+  position: fixed; top: 1rem; left: 1rem; z-index: 25;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(145deg, #7d5288, #533963);
+  border: 1.5px solid #7a3b2e;
+  color: #e9e6da; font-size: 1.2rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(58, 50, 40, 0.35), inset 0 1px 0 rgba(233, 230, 218, 0.25);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+#music-btn:hover, #music-btn:active { transform: scale(1.08); }
+#music-btn.paused { opacity: 0.6; }
+#music-btn.paused::after {
+  content: '';
+  position: absolute;
+  top: 8px; left: 20px;
+  width: 2px; height: 26px;
+  background: #e9e6da;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+#gesture-hint {
+  background: rgba(245, 239, 226, 0.82);
+  border: 1px solid rgba(90, 74, 56, 0.35);
+  border-radius: 2px;
+  padding: 0.45rem 1rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  color: var(--sepia);
+  text-align: center;
+  backdrop-filter: blur(6px);
+  direction: ltr;
+}
+
+#loading-overlay {
+  position: absolute; inset: 0;
+  background: rgba(232, 224, 208, 0.94);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 20; color: var(--sepia);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  text-align: center;
+  padding: 2rem;
+  direction: ltr;
+}
+
+.spinner {
+  width: 38px; height: 38px;
+  border: 2px solid rgba(90, 74, 56, 0.2);
+  border-top-color: var(--sepia);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin-bottom: 1rem;
+}
+
+/* ── Keyframes ── */
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greeting-line {
+    animation-duration: 0.01s;
+    animation-delay: 0s !important;
+  }
+  * { transition-duration: 0.01s !important; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<button id="music-btn" class="paused" aria-label="Music on or off">♪</button>
+
+<!-- LEVEL 1: Intro -->
+<div id="screen-opening">
+  <div class="greeting-line greeting-hb">Happy Birthday</div>
+  <div class="greeting-line greeting-name">Aliya</div>
+  <div class="greeting-line art-row">
+    <div class="art-mat mat-a">
+      <img src="intro_2.jpeg" alt="" onerror="this.parentElement.classList.add('no-art')">
+    </div>
+    <div class="art-mat mat-b">
+      <img src="intro_1.jpeg" alt="" onerror="this.parentElement.classList.add('no-art')">
+    </div>
+  </div>
+  <button id="enter-btn" class="greeting-line">Open your gift</button>
+</div>
+
+<!-- LEVEL 2: Camera -->
+<div id="screen-camera">
+  <video id="camera-video" playsinline autoplay muted></video>
+  <img class="camera-art active" src="level2_2.jpeg" alt="" onerror="this.classList.add('no-art')">
+  <img class="camera-art" src="level2_1.jpeg" alt="" onerror="this.classList.add('no-art')">
+  <img class="camera-art" src="level2_3.jpeg" alt="" onerror="this.classList.add('no-art')">
+  <div id="camera-vignette"></div>
+  <canvas id="flower-canvas"></canvas>
+  <div id="camera-ui">
+    <div id="gesture-hint">☝️ point up to grow &nbsp;·&nbsp; 👍 thumb up to bloom</div>
+  </div>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <span id="loading-text">Opening the page&hellip;</span>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+
+<script>
+// ─── Palette (shared with canvas drawing) ───
+const GRAPHITE = '58,50,40';   // #3a3228
+const SEPIA    = '90,74,56';   // #5a4a38
+const CREAM    = '245,239,226';// #f5efe2
+const SHADE    = '216,203,178';// pencil-shaded cream
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ─── Drifting graphite magnolia petals ───
+(function () {
+  const cv = document.getElementById('particles-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H;
+  const petals = [];
+
+  function resize() {
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Petal {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : -20;
+      this.size = 4 + Math.random() * 6;
+      this.speedY = 0.25 + Math.random() * 0.6;
+      this.speedX = (Math.random() - 0.5) * 0.4;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotSpeed = (Math.random() - 0.5) * 0.015;
+      this.opacity = 0.15 + Math.random() * 0.25;
+      this.color = Math.random() < 0.6
+        ? `rgba(${CREAM},${this.opacity})`
+        : `rgba(${SEPIA},${this.opacity * 0.7})`;
+      this.outline = `rgba(${GRAPHITE},${this.opacity * 0.5})`;
+    }
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX + Math.sin(this.y * 0.008) * 0.25;
+      this.rotation += this.rotSpeed;
+      if (this.y > H + 20) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      ctx.fillStyle = this.color;
+      ctx.strokeStyle = this.outline;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      // slim magnolia-petal silhouette
+      ctx.moveTo(0, this.size * 0.5);
+      ctx.quadraticCurveTo(-this.size * 0.45, 0, 0, -this.size * 0.7);
+      ctx.quadraticCurveTo(this.size * 0.45, 0, 0, this.size * 0.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 32; i++) petals.push(new Petal());
+
+  if (reducedMotion) {
+    // draw once, keep still
+    petals.forEach(p => p.draw());
+    return;
+  }
+
+  (function loop() {
+    ctx.clearRect(0, 0, W, H);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// ─── Level 2 art: slow crossfade between the three drawings ───
+(function () {
+  if (reducedMotion) return;
+  const arts = Array.from(document.querySelectorAll('.camera-art'));
+  let idx = 0;
+  setInterval(() => {
+    if (!screenCamera.classList.contains('visible')) return;
+    const ok = arts.filter(a => !a.classList.contains('no-art'));
+    if (ok.length < 2) return;
+    idx = (idx + 1) % ok.length;
+    ok.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }, 16000);
+})();
+
+// ─── Screen Navigation ───
+const screenOpening = document.getElementById('screen-opening');
+const screenCamera = document.getElementById('screen-camera');
+
+// ─── Background music ───
+let bgMusic = null;
+const musicBtn = document.getElementById('music-btn');
+
+function startMusic() {
+  if (bgMusic) return;
+  bgMusic = new Audio('music.mp3');
+  bgMusic.loop = true;
+  bgMusic.volume = 0.35;
+  bgMusic.play().catch(() => {});
+  updateMusicBtn();
+}
+
+function updateMusicBtn() {
+  const playing = bgMusic && !bgMusic.paused;
+  musicBtn.classList.toggle('paused', !playing);
+}
+
+musicBtn.addEventListener('click', () => {
+  if (!bgMusic) startMusic();
+  else if (bgMusic.paused) bgMusic.play().catch(() => {});
+  else bgMusic.pause();
+  updateMusicBtn();
+});
+
+document.getElementById('enter-btn').addEventListener('click', () => {
+  startMusic();
+  screenOpening.classList.add('hidden');
+  setTimeout(() => {
+    screenOpening.style.display = 'none';
+    screenCamera.classList.add('visible');
+    startCamera();
+  }, 900);
+});
+
+// ─── Camera + MediaPipe ───
+const video = document.getElementById('camera-video');
+const fCanvas = document.getElementById('flower-canvas');
+const fCtx = fCanvas.getContext('2d');
+const loadingOverlay = document.getElementById('loading-overlay');
+const loadingText = document.getElementById('loading-text');
+
+let mpHands = null;
+let cameraRunning = false;
+let cameraStream = null;
+let handLoopId = null;
+
+function resizeCanvas() {
+  fCanvas.width = window.innerWidth;
+  fCanvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+async function startCamera() {
+  loadingOverlay.style.display = 'flex';
+  loadingText.textContent = 'Opening the page…';
+  resizeCanvas();
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: 640, height: 480 }
+    });
+    video.srcObject = cameraStream;
+    await video.play();
+  } catch (e) {
+    loadingOverlay.querySelector('.spinner').style.display = 'none';
+    loadingText.innerHTML =
+      'This page draws with the camera.<br>Allow camera access in your browser, then reload — your flower is waiting.';
+    return;
+  }
+
+  if (!mpHands) {
+    mpHands = new Hands({
+      locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`
+    });
+    mpHands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 0,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.5,
+    });
+    mpHands.onResults(onHandResults);
+  }
+
+  cameraRunning = true;
+  loadingOverlay.style.display = 'none';
+
+  async function sendLoop() {
+    if (!cameraRunning) return;
+    if (video.readyState >= 2) {
+      try { await mpHands.send({ image: video }); } catch (e) {}
+    }
+    handLoopId = setTimeout(sendLoop, 80); // ~12fps for stability
+  }
+  sendLoop();
+  requestAnimationFrame(drawFlowerLoop);
+}
+
+function stopCamera() {
+  cameraRunning = false;
+  if (handLoopId) { clearTimeout(handLoopId); handLoopId = null; }
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  video.srcObject = null;
+  currentGesture = 'none';
+  stemGrowth = 0;
+  bloomProgress = 0;
+}
+
+// ─── Gesture Detection ───
+let currentGesture = 'none';
+let stemGrowth = 0;
+let bloomProgress = 0;
+
+function onHandResults(results) {
+  const raw = (results.multiHandLandmarks && results.multiHandLandmarks.length > 0)
+    ? classifyPose(results.multiHandLandmarks[0])
+    : 'none';
+  currentGesture = smoothGesture(raw);
+}
+
+// Landmarks: wrist=0, thumb CMC/MCP/IP/tip=1..4, index MCP/PIP/DIP/tip=5..8,
+// middle=9..12, ring=13..16, pinky=17..20. All measures are normalized by
+// hand size (wrist to middle-MCP), so detection is distance- and
+// rotation-tolerant instead of assuming an upright hand at fixed depth.
+function classifyPose(lm) {
+  const wrist = lm[0];
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const scale = dist(wrist, lm[9]) || 1e-6;
+
+  // A finger is extended when its tip is clearly farther from the wrist
+  // than its PIP joint, curled when the tip has folded back toward the
+  // palm. The gap between the two thresholds is a dead zone that stops
+  // borderline poses from flickering between states.
+  const reach = (tip, pip) => (dist(lm[tip], wrist) - dist(lm[pip], wrist)) / scale;
+  const extended = (tip, pip) => reach(tip, pip) > 0.3;
+  const curled   = (tip, pip) => reach(tip, pip) < 0.15;
+
+  const indexExt   = extended(8, 6);
+  const middleCurl = curled(12, 10);
+  const ringCurl   = curled(16, 14);
+  const pinkyCurl  = curled(20, 18);
+  const fistBase   = middleCurl && ringCurl && pinkyCurl;
+
+  // "Pointing up": index extended and its tip clearly above its MCP.
+  // y grows downward in image space, mirroring doesn't affect y.
+  const indexDirUp = (lm[5].y - lm[8].y) / scale > 0.3;
+
+  // Thumb extended: tip far from the index MCP (a tucked thumb rests
+  // right next to it). Thumb up: the MCP→tip vector points within ~40°
+  // of straight up; |x| keeps it working for either hand / mirrored view.
+  const thumbVecX = lm[4].x - lm[2].x;
+  const thumbVecY = lm[4].y - lm[2].y;
+  const thumbExt   = dist(lm[4], lm[5]) / scale > 0.55;
+  const thumbDirUp = -thumbVecY > Math.abs(thumbVecX) * 1.2;
+
+  // ☝️ Index up wins over the thumb: a raised thumb during a point is
+  // natural and shouldn't cancel the gesture.
+  if (indexExt && indexDirUp && fistBase) {
+    return 'point';
+  }
+  // 👍 Thumb up with the fingers folded
+  if (thumbExt && thumbDirUp && !indexExt && fistBase) {
+    return 'thumb';
+  }
+  return 'none';
+}
+
+// Majority vote over the last 5 detections (~0.4s at 12fps). A single
+// dropped or misread frame no longer interrupts growth; switching to a
+// new gesture needs 3 agreeing frames.
+const gestureHistory = [];
+function smoothGesture(raw) {
+  gestureHistory.push(raw);
+  if (gestureHistory.length > 5) gestureHistory.shift();
+  const counts = {};
+  let best = raw, bestN = 0;
+  for (const g of gestureHistory) {
+    counts[g] = (counts[g] || 0) + 1;
+    if (counts[g] > bestN) { bestN = counts[g]; best = g; }
+  }
+  return bestN >= 3 ? best : currentGesture;
+}
+
+// ─── Flower: a lily echoing the one in the intro painting ───
+// (growth mechanics identical to the Salma site)
+const selectedFlower = {
+  petalColor: '#c1440e',
+  petalHighlight: '#e8823a',
+  throatColor: '#e8b23a',
+  stemColor: '#3d5233',
+  antherColor: '#6b2b1a',
+  petalCount: 6
+};
+
+// fixed speckle positions so the dots don't shimmer between frames
+const lilySpeckles = (() => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 6 }, () => Array.from({ length: 5 }, () => ({
+    t: 0.15 + rnd() * 0.3,
+    s: (rnd() - 0.5) * 0.5,
+    r: 0.8 + rnd() * 0.8
+  })));
+})();
+
+function drawFlowerLoop() {
+  if (!screenCamera.classList.contains('visible')) return;
+
+  if (currentGesture === 'point') {
+    stemGrowth = Math.min(stemGrowth + 0.007, 1);
+  }
+  if (currentGesture === 'thumb' && stemGrowth > 0.3) {
+    bloomProgress = Math.min(bloomProgress + 0.006, 1);
+  }
+
+  const W = fCanvas.width, H = fCanvas.height;
+  fCtx.clearRect(0, 0, W, H);
+  if (selectedFlower && stemGrowth > 0) {
+    drawFlower(fCtx, W, H, stemGrowth, bloomProgress);
+  }
+
+  // Gesture indicator
+  if (currentGesture !== 'none') {
+    fCtx.save();
+    fCtx.font = '2rem serif';
+    fCtx.textAlign = 'center';
+    fCtx.fillText(currentGesture === 'point' ? '☝️' : '👍', W / 2, 50);
+    fCtx.restore();
+  }
+
+  requestAnimationFrame(drawFlowerLoop);
+}
+
+function drawFlower(ctx, W, H, stem, bloom) {
+  const f = selectedFlower;
+  const cx = W / 2;
+  const baseY = H;
+  const topY = H * 0.25;
+  const stemLen = (baseY - topY) * stem;
+  const stemTopY = baseY - stemLen;
+
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = f.stemColor;
+
+  // Stem
+  ctx.strokeStyle = f.stemColor;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.bezierCurveTo(cx - 25, baseY - stemLen * 0.4, cx + 20, baseY - stemLen * 0.7, cx, stemTopY);
+  ctx.stroke();
+
+  // Leaves
+  if (stem > 0.35) drawLeaf(ctx, cx, baseY - stemLen * 0.35, -1, Math.min((stem - 0.35) / 0.3, 1), f.stemColor);
+  if (stem > 0.55) drawLeaf(ctx, cx, baseY - stemLen * 0.55,  1, Math.min((stem - 0.55) / 0.3, 1), f.stemColor);
+
+  // Closed buds on short side-stems, like the intro painting
+  if (stem > 0.5)  drawBud(ctx, cx, baseY - stemLen * 0.45,  1, Math.min((stem - 0.5) / 0.3, 1), f);
+  if (stem > 0.7)  drawBud(ctx, cx, baseY - stemLen * 0.68, -1, Math.min((stem - 0.7) / 0.3, 1), f);
+
+  // Petals
+  if (bloom > 0) {
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = f.petalColor;
+    drawPetals(ctx, cx, stemTopY, f, bloom);
+  }
+  ctx.shadowBlur = 0;
+}
+
+function drawLeaf(ctx, x, y, dir, p, color) {
+  const len = 35 * p;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo(x + dir * len, y - 12 * p, x + dir * len * 0.85, y + 6);
+  ctx.quadraticCurveTo(x + dir * len * 0.3, y + 4, x, y);
+  ctx.fill();
+}
+
+function drawPetals(ctx, cx, cy, f, bloom) {
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const r = 20 + bloom * 30;
+  const eb = ease(Math.min(bloom * 1.4, 1));
+  const count = f.petalCount;
+
+  // 6 tepals, alternating long and short like a trumpet lily
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+    const len = r * eb * (i % 2 === 0 ? 1.15 : 0.95);
+    if (len < 2) continue;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    drawLilyPetal(ctx, len, f);
+    if (bloom > 0.5) {
+      ctx.fillStyle = 'rgba(107,43,26,0.55)';
+      for (const sp of lilySpeckles[i]) {
+        ctx.beginPath();
+        ctx.arc(sp.s * len * 0.35, -sp.t * len, sp.r * (len / 50), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Long stamens fanning up past the petals, tipped with dark anthers
+  if (bloom > 0.4) {
+    const sp = Math.min((bloom - 0.4) / 0.5, 1);
+    const sLen = r * eb * 1.05 * sp;
+    ctx.strokeStyle = f.throatColor;
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i - 2.5) * 0.38;
+      const ex = cx + Math.cos(a) * sLen, ey = cy + Math.sin(a) * sLen;
+      const mx = cx + Math.cos(a) * sLen * 0.5 - Math.sin(a) * 4;
+      const my = cy + Math.sin(a) * sLen * 0.5 + Math.cos(a) * 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(mx, my, ex, ey);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.fillStyle = f.antherColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 2.2, 4.2 * Math.max(sp, 0.4), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Warm yellow throat at the center
+  if (bloom > 0.3) {
+    const cr = 4 + bloom * 6;
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+    cg.addColorStop(0, f.throatColor);
+    cg.addColorStop(1, f.petalColor + '00');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// one tepal: narrow base, widest ~60% up, tapering to a pointed recurved tip
+function drawLilyPetal(ctx, L, f) {
+  const Wd = L * 0.34;
+  const g = ctx.createLinearGradient(0, 0, 0, -L);
+  g.addColorStop(0, f.throatColor);
+  g.addColorStop(0.35, f.petalHighlight);
+  g.addColorStop(1, f.petalColor);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-Wd * 0.35, -L * 0.15, -Wd, -L * 0.55, -Wd * 0.4, -L * 0.85);
+  ctx.quadraticCurveTo(-Wd * 0.12, -L * 0.98, 0, -L * 1.02);
+  ctx.quadraticCurveTo(Wd * 0.12, -L * 0.98, Wd * 0.4, -L * 0.85);
+  ctx.bezierCurveTo(Wd, -L * 0.55, Wd * 0.35, -L * 0.15, 0, 0);
+  ctx.fill();
+  // center crease
+  ctx.strokeStyle = 'rgba(107,43,26,0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -L * 0.08);
+  ctx.quadraticCurveTo(L * 0.02, -L * 0.5, 0, -L * 0.9);
+  ctx.stroke();
+}
+
+// closed lily bud on a short curved side-stem
+function drawBud(ctx, x, y, dir, p, f) {
+  const sl = 22 * p;
+  if (sl < 2) return;
+  ctx.strokeStyle = f.stemColor;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo(x + dir * sl * 0.6, y - sl * 0.5, x + dir * sl, y - sl);
+  ctx.stroke();
+  const bl = 13 * p;
+  ctx.save();
+  ctx.translate(x + dir * sl, y - sl);
+  ctx.rotate(dir * 0.5);
+  const g = ctx.createLinearGradient(0, 0, 0, -bl);
+  g.addColorStop(0, f.petalHighlight);
+  g.addColorStop(1, f.petalColor);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-bl * 0.38, -bl * 0.5, 0, -bl);
+  ctx.quadraticCurveTo(bl * 0.38, -bl * 0.5, 0, 0);
+  ctx.fill();
+  ctx.restore();
+}
+
+</script>
+</body>
+</html>
